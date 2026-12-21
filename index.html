@@ -52,7 +52,7 @@ ul{margin:0;padding:12px 14px 12px 32px;color:var(--mu)}
 <div class="w">
 <h1>Меню на месяц</h1>
 <p class="sub">АИП, меню на 1200 ккал или 5-дневная ФМД</p>
-<div class="rt">Выбери свой маршрут</div><div class="tabs" id="MS"></div><div class="tabs" id="T"></div>
+<div class="rt">Выбери свой маршрут</div><div class="tabs" id="MS"></div><div class="tabs" id="T"></div><div id="CV"></div>
 <main id="v"></main>
 </div>
 <script>
@@ -436,7 +436,10 @@ FM.forEach(m=>m&&FMK.forEach(k=>m[k].g.forEach(([h,it])=>it.forEach(([n,q,u='г'
 const rows=Object.keys(a).sort((x,y)=>x.localeCompare(y,'ru')).map(k=>{const [n,u]=k.split('|'),id='fmd'+fv+k;return `<label><input type="checkbox" data-k="${id}" ${done[id]?'checked':''}><span>${n}</span><em>${a[k]?f(a[k],u):'по вкусу'}</em></label>`}).join('');
 $('#v').innerHTML=`<div class="chips"><button data-r="1">Сбросить отметки</button></div><div class="sh">${rows}</div><p class="note">Закупки на все 5 дней ФМД. Крупы, орехи, специи, чаи и масла можно купить заранее, овощи, фрукты и особенно зелень лучше перед началом. Добавьте сельдерей (200 г на день, кроме первого) и продукты для заготовок.</p>`;
 }}
+const CVM={aip:['Аутоиммунный протокол','АИП','#dcefe6','#8fc9ae','лосось авокадо'],low:['Питание на 1200 ккал','1200 ккал','#fdf0d5','#f1c06b','салат авокадо']};
+const cvHtml=()=>{const c=CVM[mode],k='cv'+mode,p=ph[k];return `<div class="cov" style="background:${p?`linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.55)),url(${p}) center/cover;color:#fff`:`linear-gradient(160deg,${c[2]},${c[3]})`}">${p?'':`<div class="ca">${art(c[4])}</div>`}<small>${c[1]}</small><h1>${c[0]}</h1><button class="cb" data-cv="${k}">Сменить фото шапки</button></div>`};
 function render(){
+$('#CV').innerHTML=mode=='fmd'?'':cvHtml();
 $('#MS').innerHTML=[['aip','🛡 АИП'],['low','🥗 1200 ккал'],['fmd','🔥 ФМД']].map(([k,l])=>`<button data-mode="${k}" aria-pressed="${mode==k}">${l}</button>`).join('');
 if(mode=='fmd'&&tab!='menu'&&tab!='shop'&&tab!='prep'&&tab!='mine')tab='menu';
 $('#T').innerHTML=[['menu','Меню'],['shop','Закупки'],['sweet','🧁 Десерты ПП'],['rules','Что можно'],['prep','Заготовки'],['mine','Мои рецепты']].filter(x=>mode=='fmd'?x[0]!='sweet'&&x[0]!='rules':x[0]!='prep').map(([k,l])=>`<button data-t="${k}" aria-pressed="${tab==k}">${l}</button>`).join('');
@@ -460,7 +463,7 @@ $('#v').innerHTML=`<div class="chips">${[0,1,2,3].map(i=>`<button data-w="${i}" 
 document.addEventListener('click',e=>{
 const b=e.target.closest('[data-t],[data-d],[data-w],[data-r],[data-rd],[data-mode],[data-v],[data-ph],[data-cv],[data-add],[data-del]');if(!b)return;
 const d=b.dataset;
-if(d.ph){pick(d.ph,'webp');return}if(d.cv){pick('cv'+fv,'jpeg');return}if(d.add){addMy();return}if(d.del){my.splice(+d.del-1,1);svm()}
+if(d.ph){pick(d.ph,'webp');return}if(d.cv){pick(d.cv=='1'?'cv'+fv:d.cv,'jpeg');return}if(d.add){addMy();return}if(d.del){my.splice(+d.del-1,1);svm()}
 if(d.v){fv=+d.v;FM=FMS[fv];day=0}else if(d.mode){mode=d.mode;day=mode=='fmd'?Math.max(0,FM.findIndex(Boolean)):0;wk=0;try{localStorage.setItem('mode',mode)}catch(e){}}else if(d.t)tab=d.t;else if(d.d)day=+d.d;else if(d.w)wk=+d.w;else if(d.r){done={};sv('chk2',done)}else if(d.rd){for(let j=0;j<6;j++)delete tr[K(day,j)];sv('tr2',tr)}
 render();
 });
